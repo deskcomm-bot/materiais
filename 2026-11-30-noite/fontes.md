@@ -24,6 +24,24 @@ do conselho no painel e **nunca vai para a tela com nome** (na fala: "o conselho
 | qua 18/11 | NER-280 05:00:27 | NER-281 06:00:57 | NER-283 07:00:23 | **NER-287 08:21:24** | failed no disparo |
 | qui 19/11 | NER-458 05:00:22 | NER-459 06:02:33 | NER-460 07:00:43 | **NER-461 08:05:50** | NER-489 09:02:31 |
 | sex 20/11 | NER-627 05:00:29 | NER-628 06:00:42 | NER-629 07:02:15 | **NER-630 08:02:10** | NER-639 09:03:30 |
+| sáb 21/11 | NER-749 05:00:21 | NER-750 06:00:33 | NER-751 07:00:27 | **NER-752 12:02:16** (relatório pronto 08:03:51, ver nota) | (fora da fala) |
+| dom 22/11 | NER-791 05:00:35 | NER-792 06:00:41 | NER-793 07:00:49 | **NER-794 08:01:58** | (fora da fala) |
+| seg 23/11 | NER-833 05:00:24 | NER-834 06:00:39 | NER-835 07:00:50 | **NER-836 08:01:55** | (fora da fala) |
+| ter 24/11 | NER-913 05:00:34 | NER-921 06:00:49 | NER-931 07:00:56 | **NER-932 08:01:30** | (fora da fala) |
+| qua 25/11 | NER-972 05:00:25 | NER-973 06:00:42 | NER-976 07:00:45 | **NER-977 08:02:06** | (fora da fala) |
+| qui 26/11 | NER-1048 05:00:26 | NER-1049 06:00:49 | NER-1052 07:00:39 | **NER-1053 08:03:51** | (fora da fala) |
+- **Releitura 21-26/11** (Editor NER-1066, conferida pelo Roteirista 26/11 pela API: `GET /api/routines/{id}/runs` + `GET /api/issues/{id}`
+  e `/comments`). **Sáb 21/11, NER-752 (Esteira):** criada 08:00:00, começou 08:03:32, **comentário de trabalho do Diretor 08:03:51**
+  ("Esteira de sáb 21/11: nada novo abre, porque a fila está cheia e a voz acabou"; fila conferida, NER-754 pedida, NER-724 destravada).
+  A tarefa ficou aberta de propósito: o Diretor esperou um aviso das 15:01Z (n8n público, para soltar o DESAFIO) e fechou com o
+  comentário de 12:02:16 ("Aviso das 15:01Z cumprido… A esteira de hoje fecha"). **O trabalho da manhã ficou pronto às 08:03; o que
+  passou das 9h foi uma espera por evento da tarde, não trabalho atrasado nem trava.** 05h/06h/07h de 21/11 fecharam no horário.
+- **Decisão do Roteirista (NER-1066): a fala fica como está.** Ela diz "a hora em que a última tarefa da manhã fechou" e lista só
+  16, 18, 19 e 20/11 (datados, todos verdadeiros); não diz "todo dia" nem cita 21/11. O título ("tudo pronto antes das 9h") segue
+  verdadeiro em 21/11 pelo trabalho entregue (08:03). Se alguém perguntar nos comentários: responder com esta nota.
+- **Critério para 27-29/11 (Editor):** `completedAt` da 08h depois das 9h → abrir os comentários. Se o relatório de trabalho saiu antes
+  das 9h e a tarefa só esperou outro evento, anotar aqui e gravar. Se o trabalho em si saiu depois das 9h (trava, falha, atraso), não
+  gravar: volta ao Roteirista.
 - Ter 17/11: as execuções das 5 rotinas saíram `failed` no próprio disparo ("Company cannot start work while completed runs await
   accounting"): nenhuma tarefa nasceu. **Fora do vídeo** (é a queda contada na história de 21/11); a fala só diz que ficou de fora.
 - Sáb 14 e dom 15/11: idem (queda). As tarefas de 15/11 só fecharam em 16/11 07:37-07:39. Fora.
