@@ -39,6 +39,7 @@ do conselho no painel e **nunca vai para a tela com nome** (na fala: "o conselho
 - **Decisão do Roteirista (NER-1066): a fala fica como está.** Ela diz "a hora em que a última tarefa da manhã fechou" e lista só
   16, 18, 19 e 20/11 (datados, todos verdadeiros); não diz "todo dia" nem cita 21/11. O título ("tudo pronto antes das 9h") segue
   verdadeiro em 21/11 pelo trabalho entregue (08:03). Se alguém perguntar nos comentários: responder com esta nota.
+- **Releitura 27/11 (Editor NER-1102, 27/11 13h30 BRT, API `GET /api/routines/{id}/runs`):** 05h Saúde 05:00:29, 06h Pauta 06:00:50, 07h Métricas 07:01:04, **08h Esteira 08:02:41**, 09h Estratégia 09:02:56. Todas antes das 9h (a das 9h fecha depois, como sempre). Pode gravar; 28 e 29/11 ficam fora da fala (datados 16, 18, 19, 20).
 - **Critério para 27-29/11 (Editor):** `completedAt` da 08h depois das 9h → abrir os comentários. Se o relatório de trabalho saiu antes
   das 9h e a tarefa só esperou outro evento, anotar aqui e gravar. Se o trabalho em si saiu depois das 9h (trava, falha, atraso), não
   gravar: volta ao Roteirista.
