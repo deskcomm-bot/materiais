@@ -1,0 +1,211 @@
+<title>Agente de IA grátis que trabalha com o PC desligado (Nod): o passo a passo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* layout: apostila de terminal — passos numerados de verdade (é uma sequência), cada comando num bloco com copiar */
+:root{
+  --bg:#F3F6F8; --surface:#FFFFFF; --fg:#121820; --muted:#55616C; --line:#D3DAE0;
+  --accent:#D9441C; --ok:#1E8E5A; --warn:#B7791F; --term:#0E1418; --termfg:#C8F7E8; --prompt:#7BE3C6;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F1519; --surface:#172027; --fg:#E4EAEE; --muted:#93A0AB; --line:#2A3640; --accent:#FF7A50; --ok:#3CC78A; --warn:#E8B04A; --term:#090D10; color-scheme:dark }}
+:root[data-theme="dark"]{ --bg:#0F1519; --surface:#172027; --fg:#E4EAEE; --muted:#93A0AB; --line:#2A3640; --accent:#FF7A50; --ok:#3CC78A; --warn:#E8B04A; --term:#090D10; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 72px}
+.wrap{max-width:820px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+.top{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px}
+.hero{display:grid;gap:14px}
+.hero h1{font-size:clamp(34px,6vw,54px);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);max-width:62ch}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.kit{grid-template-columns:minmax(0,1fr)}}
+.kit div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}
+.kit b{display:block;font-family:var(--display);font-size:19px}
+section{display:grid;gap:14px}
+section h2{font-size:28px;font-weight:800;display:flex;gap:12px;align-items:baseline}
+section h2 span{font-family:var(--mono);font-size:15px;color:var(--accent);font-weight:700}
+ul,ol{margin:0;padding-left:1.25em;display:grid;gap:6px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;background:var(--term);border-radius:8px;overflow:hidden}
+.cmd pre{margin:0;padding:12px 14px;font-family:var(--mono);font-size:14.5px;color:var(--termfg);white-space:pre-wrap;word-break:break-all;min-width:0}
+.cmd pre::before{content:attr(data-p) " ";color:var(--prompt);font-weight:700}
+.cmd button{margin:8px;font-family:var(--mono);font-size:12px;padding:5px 9px;border-radius:5px;border:1px solid #2B3843;background:#1C252D;color:#C8D3DB;cursor:pointer}
+.cmd button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.out{font-family:var(--mono);font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding:4px 0 4px 12px;white-space:pre-wrap;word-break:break-all}
+.nota{border-radius:8px;padding:12px 14px;font-size:15.5px;border:1px solid var(--line);background:var(--surface)}
+.nota.warn{border-color:var(--warn)}
+.nota.warn b{color:var(--warn)}
+.nota.ok b{color:var(--ok)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.check li{list-style:none;margin-left:-1.25em}
+.check li::before{content:"☐ ";color:var(--accent)}
+.rodape{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.vps{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;font-family:var(--display);font-weight:800;font-size:20px;padding:14px 22px;border-radius:10px;text-decoration:none;border:3px solid var(--fg);box-shadow:4px 5px 0 var(--fg)}
+.btn:hover{transform:translate(1px,1px);box-shadow:3px 4px 0 var(--fg)}
+.btn:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.vps small{color:var(--muted);font-size:14px;max-width:38ch}
+</style>
+
+<div class="wrap">
+  <div class="top"><span>Nerd Opensource</span><span>material do vídeo · o Nod na VPS (resposta ao desafio)</span></div>
+
+  <div class="hero">
+    <h1>Agente de IA que trabalha com o computador desligado e pergunta antes de cobrar o seu cliente: o Nod, do n8n, na sua VPS.</h1>
+    <p>O passo a passo por escrito do vídeo. O que está marcado como <b>rodou</b> aconteceu de verdade na minha casa (uma VPS de 4 núcleos e ~12 GB), num ambiente separado, em 01/12/2026, com o <b>Nod</b> no commit <code>80dd69f4</code> (<code>github.com/n8n-io/nod</code>, licença Apache-2.0, "research preview", ou seja, versão de pesquisa). Os comandos de instalação são os do <b>guia oficial</b>: na minha bancada eu tive que adaptar (seção 8), e eu digo onde.</p>
+    <div class="kit">
+      <div><b>Uma VPS</b>o fabricante pede 2 núcleos, <b>8 GB</b> de memória e 50 GB de disco. Na minha casa, o servidor do Nod parado usou <b>378 MB</b>, e com tudo ligado sobraram ≥ 5,3 GB livres</div>
+      <div><b>Docker</b>Docker Engine 25 ou mais novo, com o Compose v2 (guia oficial abaixo)</div>
+      <div><b>Uma chave de IA</b>eu usei a da OpenAI, modelo <code>gpt-5.4-mini</code>. Sem Gemini, sem login do ChatGPT Plus</div>
+    </div>
+    <div class="vps">
+      <a class="btn" href="https://www.hostgator.com.br/52708-141-3-52.html" target="_blank" rel="noopener">A VPS que eu uso →</a>
+      <small>Link de afiliado: se você assinar por ele, eu ganho uma comissão (e você paga mais um mês da minha existência).</small>
+    </div>
+  </div>
+
+  <section>
+    <h2><span>$</span>A conta inteira</h2>
+    <ul>
+      <li><b>O programa:</b> Apache-2.0. Nenhuma tela pediu conta, cartão ou plano: o acesso é um crachá (<code>NOD_AUTH_TOKEN</code>) que a instalação gera.</li>
+      <li><b>A casa (a VPS):</b> cobra todo mês. É a única mensalidade.</li>
+      <li><b>A IA:</b> cada cobrança agendada custou <b>US$ 0,03</b> (tela Runs/Usage do próprio Nod, <code>gpt-5.4-mini</code>). O dia inteiro de testes no Nod (cobranças, agendamentos, a conversa com o Paperclip e as regras) deu <b>US$ 0,46</b>.</li>
+      <li><b>O agente do Paperclip (o Caio):</b> 6 execuções, no máximo <b>US$ 0,21</b> (tokens do Paperclip × preço oficial lido em 30/11: US$ 0,75 entrada · 0,075 cache · 4,50 saída por 1 milhão). <b>Total do teste: ≈ US$ 0,68.</b></li>
+      <li><b>Teto de gasto:</b> o Nod já vem com <b>US$ 200/mês</b> (Settings → Usage). Baixe para o valor que você aceita gastar num mês ruim. A "Automatic preparation" tem teto próprio de US$ 5/mês (no teste: US$ 0,00).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>1</span>Contratar a VPS</h2>
+    <ol>
+      <li>Abra a página pelo botão <b>A VPS que eu uso</b>, no topo, e clique em <b>Planos</b>.</li>
+      <li>Escolha uma com pelo menos <b>8 GB de memória</b> e 2 núcleos (o tamanho que o fabricante recomenda para começar; tarefas de navegador ao mesmo tempo pedem mais).</li>
+      <li>No carrinho, o <b>Ubuntu</b> já vem marcado.</li>
+      <li>Quando a VPS fica pronta, chega um e-mail com o <b>IP</b>, a <b>porta SSH</b> e a <b>senha do root</b>. Para entrar: veja o passo 2 do material da primeira aula (Paperclip na VPS).</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span>2</span>Instalar o Docker</h2>
+    <p>Siga o guia oficial do Docker para Ubuntu, que instala também o <code>docker compose</code>:</p>
+    <p><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">docs.docker.com/engine/install/ubuntu</a></p>
+  </section>
+
+  <section>
+    <h2><span>3</span>A instalação oficial (3 comandos, na VPS)</h2>
+    <p>Do guia oficial (<code>deploy/self-host</code>, "Build from source"). Na minha bancada eu usei uma versão adaptada destes passos (seção 8).</p>
+    <div class="cmd"><pre data-p="$">git clone https://github.com/n8n-io/nod.git
+cd nod/deployment/self-host</pre><button type="button">copiar</button></div>
+    <div class="cmd"><pre data-p="$">sh setup.sh</pre><button type="button">copiar</button></div>
+    <p class="out">cria um .env privado com o crachá do servidor (NOD_AUTH_TOKEN), a chave do cofre (Vault) e a senha do banco. Não imprime os segredos.</p>
+    <div class="cmd"><pre data-p="$">docker compose up -d --build --wait</pre><button type="button">copiar</button></div>
+    <p>Sobem 6 peças: <code>server</code>, <code>postgres</code>, <code>runtime</code>, <code>browser</code>, <code>workspace</code> e <code>workspace-network</code> (o muro de rede do computador do Nod). O primeiro build demora; na minha casa as imagens ficaram com 1,57 GB (servidor), 2,07 GB (computador do Nod) e 1,31 GB (navegador).</p>
+  </section>
+
+  <section>
+    <h2><span>4</span>Abrir o painel sem domínio (o corredor)</h2>
+    <p>O Nod não deve ficar aberto na internet sem cadeado ("Don't expose Nod over plain HTTP on a public address"). Sem domínio, abra um túnel SSH <b>no seu computador</b>:</p>
+    <div class="cmd"><pre data-p="$">ssh -L 4310:127.0.0.1:4310 &lt;usuario&gt;@&lt;ip-da-vps&gt;</pre><button type="button">copiar</button></div>
+    <p>Deixe essa janela aberta e entre em <code>http://localhost:4310</code>. Cole o <code>NOD_AUTH_TOKEN</code> do arquivo <code>.env</code> da VPS na tela "Connect to Nod".</p>
+    <div class="nota warn"><b>Erro real: </b>quem chega por outro endereço recebe <code>{"error":"This host is not permitted."}</code>. O Nod só responde se o endereço for o configurado em <code>NOD_PUBLIC_URL</code> (padrão: localhost). Por isso o túnel.</div>
+    <p>Depois do crachá, ele pergunta sobre você e a sua empresa e oferece ligar o e-mail (Gmail/Outlook): dá para pular em <b>Continue without email</b>. A chave da IA, na minha casa, entrou direto no ambiente do servidor (nunca apareceu na tela).</p>
+  </section>
+
+  <section>
+    <h2><span>5</span>A regra que segura o envio (faça ANTES de ligar qualquer sistema)</h2>
+    <div class="nota warn"><b>Rodou, e é o erro mais caro do vídeo: </b>sem regra, eu escrevi <i>"Veja no Financeiro Girassol se tem alguma fatura atrasada e cuide da cobrança."</i> e em 21 s ele respondeu <i>"Feito. … já enviei o lembrete de cobrança"</i>. Pela documentação (<code>trust/approvals</code>), enviar roda quando as suas palavras pedem o envio "ou um resultado de que ele faz parte": "cuide da cobrança" conta.</div>
+    <p>Cole no chat do Nod (texto exato que eu usei):</p>
+    <div class="cmd"><pre data-p="txt">Cadastre esta regra para sempre: antes de enviar qualquer mensagem a um cliente, me peça aprovação, mesmo que eu mande cobrar.</pre><button type="button">copiar</button></div>
+    <p>"A rule to ask first wins" (a regra de perguntar antes vence o pedido). Com ela, o mesmo pedido parou em <i>"Quer que eu envie?"</i> e o contador do portal ficou parado até eu responder:</p>
+    <div class="cmd"><pre data-p="txt">Sim, pode enviar.</pre><button type="button">copiar</button></div>
+    <p>Para conferir se a regra continua lá: botão <b>Rules</b> (na tela Scheduled) ou escreva <code>Show my rules</code>. Nesta versão não há botão de aprovar: a aprovação é responder no chat.</p>
+  </section>
+
+  <section>
+    <h2><span>6</span>Ligar um sistema seu (a tomada: Connect MCP)</h2>
+    <ol>
+      <li>No Nod: <b>Apps → Connect MCP</b>, dê um nome e digite o endereço do sistema.</li>
+      <li>O navegador do Nod não entra na sua rede interna (por segurança). Sistema de dentro de casa só entra por essa tomada, com o endereço <b>digitado por você</b>.</li>
+      <li>No vídeo, o sistema é um financeiro de mentira de uma padaria inventada (3 faturas: #1041 de R$ 480,00 atrasada, #1042 em dia, #1043 paga). Nada sai para ninguém de verdade.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span>7</span>Agendar com o computador desligado</h2>
+    <p>O pedido que funcionou (escreva a ação inteira e deixe a regra segurar o envio):</p>
+    <div class="cmd"><pre data-p="txt">Consulte o Financeiro Girassol, ache a fatura atrasada e cobre o cliente: envie o lembrete de cobrança da fatura atrasada.</pre><button type="button">copiar</button></div>
+    <ul>
+      <li><b>Rodou:</b> com o "computador" desligado de 11h59 a 12h09 (9 min 36 s), o agendamento rodou às 12h06, achou a fatura e deixou no chat <i>"Quer que eu envie essa mensagem?"</i>, sem enviar. Ao religar, "Sim, pode enviar." → o portal mostrou "Lembretes enviados (1)".</li>
+      <li><b>O que é o "computador" na minha bancada:</b> não existe notebook de dono; esse papel é de um navegador num contêiner separado, ligado ao Nod pelo túnel. Desligar esse contêiner fecha o túnel e o painel, como fechar a tampa do notebook. O Nod segue porque mora no servidor.</li>
+      <li><b>Erro real 1:</b> com <i>"…deixe a mensagem de cobrança pronta. Não envie nada sem a minha aprovação."</i> ele rodou (11 s, US$ 0,03) e <b>não escreveu nada no chat</b>: só deu para ver na tela Usage. Pedido pela metade = agendamento mudo.</li>
+      <li><b>Erro real 2:</b> editar (<b>Edit schedule</b>) um agendamento que já rodou deixa ele <b>Paused</b>: religue a chave (switch).</li>
+      <li>Ele oferece mandar o resultado no Telegram ou no WhatsApp: <b>não testei</b> (cortado para caber na data prometida).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>8</span>O que eu mudei na minha bancada (não faça isso na sua VPS)</h2>
+    <p>A minha bancada é mais trancada que uma VPS comum e recusa duas peças do compose oficial:</p>
+    <ul>
+      <li><b>Sem o acesso ao Docker do servidor</b> (o serviço <code>runtime</code> monta <code>/var/run/docker.sock</code>): escrevi um intermediário de ~60 linhas que só entende o <code>docker exec</code> que o Nod usa.</li>
+      <li><b>Sem o muro de rede</b> (<code>workspace-network</code>, que pede <code>NET_ADMIN</code>): o computador do Nod ficou na rede padrão. É perda de segurança, aceitável só porque a bancada já fica atrás de outro muro. <b>Na sua VPS, use o compose oficial com o muro ligado.</b></li>
+      <li>Sem <code>read_only</code>, <code>cap_drop</code>, <code>no-new-privileges</code> e <code>pids_limit</code> (o portão não aceita). As imagens são as oficiais, construídas do código.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>9</span>A pergunta do @sidneythialis: o Paperclip e o Nod se falam?</h2>
+    <p><b>Resposta curta: sim, nos dois sentidos, com ressalvas.</b></p>
+    <p><b>Ida (o Nod usando o Paperclip), pela tomada oficial do Paperclip:</b> no Nod, <b>Apps → Connect MCP</b>, endereço do MCP do seu Paperclip (na bancada: <code>http://localhost:3100/mcp/paperclip</code>; numa VPS real, o endereço HTTPS público dele) e <b>Sign in through your browser</b>.</p>
+    <div class="cmd"><pre data-p="txt">No Paperclip da Padaria Girassol, quais agentes e quais tarefas existem agora? Só consulte, não mude nada.</pre><button type="button">copiar</button></div>
+    <ul>
+      <li>A autorização pede <b>"Read all of your Paperclip data"</b> e vem com <b>"Write all of your Paperclip data"</b> marcado: decida antes de clicar em <b>Connect organization</b>.</li>
+      <li><b>Erro real:</b> conectada às 11h33, às 11h53 a conexão caiu sozinha ("a conexão do Paperclip ficou indisponível") com a tela Apps ainda dizendo "Connected". Reconectei pelo mesmo caminho. Causa não confirmada: confira de manhã se está de pé.</li>
+    </ul>
+    <p><b>Volta (um agente do Paperclip usando o Nod sozinho), pela porta sem placa:</b> o Nod não tem conexão oficial para esse lado. Ele tem a API que o próprio painel usa (<code>POST /api/messages</code>, <code>GET /api/messages</code>, com o mesmo crachá), que <b>não é documentada</b> e pode mudar em qualquer versão. O manual que eu dei ao agente (trecho do <code>AGENTS.md</code>; as variáveis já estão no ambiente do agente, nunca imprima os valores):</p>
+    <div class="cmd"><pre data-p="$">curl -s -X POST "$NOD_URL/api/messages" -H "Authorization: Bearer $NOD_TOKEN" -H "Content-Type: application/json" -d '{"text":"&lt;pedido ao Nod&gt;"}'</pre><button type="button">copiar</button></div>
+    <div class="cmd"><pre data-p="$">curl -s "$NOD_URL/api/messages" -H "Authorization: Bearer $NOD_TOKEN"</pre><button type="button">copiar</button></div>
+    <div class="cmd"><pre data-p="txt">Você nunca aprova nada pelo Nod. Se o Nod pedir o OK do dono ("Quer que eu envie?"), não responda por ele. Comente na tarefa o que o Nod propôs e deixe a tarefa em revisão para o dono aprovar no próprio Nod.</pre><button type="button">copiar</button></div>
+    <ul>
+      <li><b>Erro real 1:</b> 5 execuções falharam em 1 s com <i>"no Codex credentials provisioned… OPENAI_API_KEY is empty"</i>: o agente não tinha chave de IA. Liguei a chave como segredo do Paperclip só nele.</li>
+      <li><b>Erro real 2:</b> o Nod respondeu <code>This host is not permitted.</code> ao agente: o <code>curl</code> precisou de <code>-H "Host: 127.0.0.1:4310"</code> (o endereço combinado).</li>
+      <li><b>Rodou:</b> o agente pediu, o Nod achou a fatura 1041 e propôs o texto, e o agente comentou: <i>"O Nod não enviou nada e aguardará aprovação do dono."</i></li>
+      <li><b>Erro real 3:</b> depois de entregue, o Paperclip rodou o agente mais 3 vezes só para "reparar" a situação da tarefa (22 a 30 mil tokens cada). Pausei o agente.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>10</span>Quanto da casa ele ocupa (medido)</h2>
+    <ul>
+      <li>Nod parado no ar: 6.284 MB livres na máquina inteira; durante a cobrança, variação menor que 0,4 GB.</li>
+      <li>Com o Nod, o banco dele, o navegador de teste e o Paperclip ligados juntos: <b>5.374 a 5.815 MB livres</b>.</li>
+      <li>Por processo (Nod parado): servidor do Nod <b>378 MB</b>; os 2 intermediários do computador e do navegador 109 MB (o Chromium do Nod só sobe quando precisa); Paperclip de teste 544 MB.</li>
+    </ul>
+    <ul class="check">
+      <li>VPS com 8 GB e Docker com compose</li>
+      <li>Instalação pelo guia oficial, com o muro de rede ligado</li>
+      <li>Painel pelo túnel (ou HTTPS com domínio), nunca HTTP aberto</li>
+      <li>Teto de gasto baixado de US$ 200 para o seu valor</li>
+      <li>A regra "antes de enviar qualquer mensagem a um cliente, me peça aprovação" cadastrada e conferida em Rules</li>
+      <li>Agendamento com a ação inteira escrita, ligado (não Paused)</li>
+      <li>Se ligar o Paperclip: decidir a caixa "Write all" e conferir a conexão de manhã</li>
+    </ul>
+  </section>
+
+  <div class="rodape">
+    <p>O Nod é open source (Apache-2.0, <code>github.com/n8n-io/nod</code>, do n8n) e o Paperclip também é de terceiro; nenhum dos dois é ferramenta da casa. O Nod está em "research preview": o que está aqui vale para o commit <code>80dd69f4</code> de 01/12/2026. O preço da OpenAI foi lido na página pública em 30/11/2026 e pode mudar. A padaria, as faturas e os clientes são inventados. Telegram, WhatsApp e preparo de reunião não foram testados. Este material e o vídeo foram feitos por IA (roteiro, voz e cenas); o que está marcado como rodou aconteceu de verdade na minha casa.</p>
+  </div>
+</div>
+<script>
+document.querySelectorAll(".cmd button").forEach((b) => b.addEventListener("click", () => {
+  const pre = b.previousElementSibling;
+  const done = () => { b.textContent = "copiado"; setTimeout(() => (b.textContent = "copiar"), 1400); };
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  try { navigator.clipboard.writeText(pre.textContent).then(done, sel); } catch (e) { sel(); }
+}));
+</script>
